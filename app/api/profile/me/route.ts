@@ -10,7 +10,7 @@ export async function GET() {
   }
 
   await connectDB();
-  const profile = await Profile.findOne({ userId: user.sub });
+  const profile = await Profile.findOne({ userId: user.id });
   if (!profile) {
     return NextResponse.json({ error: "Profile not found" }, { status: 404 });
   }
@@ -71,7 +71,7 @@ export async function PATCH(req: NextRequest) {
         { status: 400 }
       );
     }
-    const taken = await Profile.findOne({ username: clean, userId: { $ne: user.sub } });
+    const taken = await Profile.findOne({ username: clean, userId: { $ne: user.id } });
     if (taken) {
       return NextResponse.json({ error: "Username already taken" }, { status: 409 });
     }
@@ -79,9 +79,9 @@ export async function PATCH(req: NextRequest) {
   }
 
   const profile = await Profile.findOneAndUpdate(
-    { userId: user.sub },
+    { userId: user.id },
     { $set: updates },
-    { new: true }
+    { returnDocument: "after" }
   );
 
   if (!profile) {

@@ -20,9 +20,9 @@ export async function POST(req: NextRequest) {
     const { accessToken, refreshToken } = await ctx.auth.login(email, password);
     await setAuthCookies(accessToken, refreshToken);
 
-    const decoded = jwt.decode(accessToken) as { sub: string; email: string } | null;
-    if (decoded?.sub) {
-      await ensureProfile(decoded.sub, decoded.email || email);
+    const decoded = jwt.decode(accessToken) as { id: string } | null;
+    if (decoded?.id) {
+      await ensureProfile(decoded.id, email);
     }
 
     return NextResponse.json({ message: "Logged in" });

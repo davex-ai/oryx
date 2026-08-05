@@ -4,9 +4,9 @@ import { getAccessToken } from "./cookies";
 import jwt from "jsonwebtoken";
 
 interface AccessTokenPayload {
-  sub: string; // user id
-  email: string;
-  tenantId: string;
+  id: string;
+  role?: string;
+  tenantId?: string;
   [key: string]: any;
 }
 

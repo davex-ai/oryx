@@ -10,7 +10,7 @@ export async function GET() {
   }
 
   await connectDB();
-  const profile = await Profile.findOne({ userId: user.sub }).lean();
+  const profile = await Profile.findOne({ userId: user.id }).lean();
   if (!profile) {
     return NextResponse.json({ error: "Profile not found" }, { status: 404 });
   }

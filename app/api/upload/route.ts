@@ -42,7 +42,7 @@ export async function POST(req: NextRequest) {
       {
         folder: config.folder,
         resource_type: config.resourceType,
-        public_id: `${user.sub}_${Date.now()}`,
+        public_id: `${user.id}_${Date.now()}`,
       },
       (error, result) => {
         if (error) reject(error);
