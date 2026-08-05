@@ -28,6 +28,8 @@ const ButtonStyleSchema = new Schema(
     textColor: { type: String, default: "#ffffff" },
     opacity: { type: Number, default: 1, min: 0, max: 1 },
     borderRadius: { type: Number, default: 12 },
+    shape: { type: String, enum: ["rectangle", "pill", "rounded", "square"], default: "rectangle" },
+    glass: { type: Boolean, default: false },
   },
   { _id: false }
 );
@@ -44,6 +46,12 @@ const ProfileSchema = new Schema(
       type: String,
       enum: ["circle", "square", "rounded-square", "diamond", "hexagon"],
       default: "circle",
+    },
+    pfpFrame: {
+      mode: { type: String, enum: ["theme", "custom"], default: "theme" },
+      color: { type: String, default: "#39ff14" },
+      thickness: { type: Number, default: 6, min: 0, max: 20 },
+      glow: { type: Boolean, default: true },
     },
 
     themeId: { type: String, default: "blackout" },
@@ -67,6 +75,9 @@ const ProfileSchema = new Schema(
 
     flagshipVideoUrl: { type: String, default: "" },
 
+    loadMusicUrl: { type: String, default: "" },
+    loadMusicVolume: { type: Number, default: 0.5, min: 0, max: 1 },
+
     collage: {
       layout: {
         type: String,
@@ -77,6 +88,21 @@ const ProfileSchema = new Schema(
     },
 
     pageViewCount: { type: Number, default: 0 },
+
+    layout: {
+      mode: { type: String, enum: ["default", "custom"], default: "default" },
+      positions: {
+        type: Map,
+        of: new Schema(
+          {
+            x: { type: Number, default: 0 },
+            y: { type: Number, default: 0 },
+          },
+          { _id: false }
+        ),
+        default: {},
+      },
+    },
 
     isFounderChaosMode: { type: Boolean, default: false },
   },

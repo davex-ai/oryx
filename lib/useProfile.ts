@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { apiFetch } from "./apiClient";
 
 export interface LinkItem {
   id: string;
@@ -23,6 +24,12 @@ export interface ProfileData {
   bio: string;
   pfpUrl: string;
   pfpShape: string;
+  pfpFrame: {
+    mode: "theme" | "custom";
+    color: string;
+    thickness: number;
+    glow: boolean;
+  };
   themeId: string;
   background: {
     mode: "theme" | "wallpaper" | "custom" | "live";
@@ -41,12 +48,20 @@ export interface ProfileData {
     textColor: string;
     opacity: number;
     borderRadius: number;
+    shape: "rectangle" | "pill" | "rounded" | "square";
+    glass: boolean;
   };
   links: LinkItem[];
   flagshipVideoUrl: string;
+  loadMusicUrl: string;
+  loadMusicVolume: number;
   collage: {
     layout: "grid" | "masonry" | "stack" | "filmstrip";
     images: CollageImageItem[];
+  };
+  layout: {
+    mode: "default" | "custom";
+    positions: Record<string, { x: number; y: number }>;
   };
   isFounderChaosMode: boolean;
 }
@@ -60,7 +75,7 @@ export function useProfile() {
   const refresh = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch("/api/profile/me");
+      const res = await apiFetch("/api/profile/me");
       const data = await res.json();
       if (!res.ok) {
         setError(data.error || "Failed to load profile");
@@ -82,7 +97,7 @@ export function useProfile() {
   const update = useCallback(async (patch: Partial<ProfileData>) => {
     setSaving(true);
     try {
-      const res = await fetch("/api/profile/me", {
+      const res = await apiFetch("/api/profile/me", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(patch),

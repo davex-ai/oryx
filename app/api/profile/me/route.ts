@@ -24,6 +24,7 @@ const EDITABLE_FIELDS = [
   "bio",
   "pfpUrl",
   "pfpShape",
+  "pfpFrame",
   "themeId",
   "background",
   "stintId",
@@ -31,7 +32,10 @@ const EDITABLE_FIELDS = [
   "buttonStyle",
   "links",
   "flagshipVideoUrl",
+  "loadMusicUrl",
+  "loadMusicVolume",
   "collage",
+  "layout",
 ] as const;
 
 export async function PATCH(req: NextRequest) {

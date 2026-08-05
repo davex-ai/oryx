@@ -7,6 +7,7 @@ const KIND_CONFIG = {
   collage: { folder: "oryx/collage", resourceType: "image", maxBytes: 8 * 1024 * 1024 },
   wallpaper: { folder: "oryx/wallpaper", resourceType: "image", maxBytes: 8 * 1024 * 1024 },
   video: { folder: "oryx/video", resourceType: "video", maxBytes: 50 * 1024 * 1024 },
+  music: { folder: "oryx/music", resourceType: "video", maxBytes: 10 * 1024 * 1024 },
 } as const;
 
 type Kind = keyof typeof KIND_CONFIG;

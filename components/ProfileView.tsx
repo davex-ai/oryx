@@ -6,12 +6,14 @@ import { getWallpaper } from "@/lib/wallpapers";
 import { PfpShape, randomPfpShape } from "@/lib/pfpShapes";
 import { StintId, randomStintId } from "@/lib/stints";
 import { LoadAnimationId, getLoadAnimation, randomLoadAnimationId } from "@/lib/loadAnimations";
-import PfpFrame from "@/components/PfpFrame";
+import PfpFrame, { PfpFrameConfig } from "@/components/PfpFrame";
 import LinkButton, { ButtonStyleConfig } from "@/components/LinkButton";
 import Collage, { CollageImage } from "@/components/Collage";
 import FlagshipVideo from "@/components/FlagshipVideo";
 import StintOverlay from "@/components/StintOverlay";
+import LoadMusicPlayer from "@/components/LoadMusicPlayer";
 import { PlatformKey } from "@/lib/platforms";
+import type { SectionId, LayoutPositions } from "@/components/dashboard/LayoutCanvas";
 
 interface ProfileData {
   username: string;
@@ -19,6 +21,7 @@ interface ProfileData {
   bio?: string;
   pfpUrl?: string;
   pfpShape: PfpShape;
+  pfpFrame: PfpFrameConfig;
   themeId: ThemeId;
   background: {
     mode: "theme" | "wallpaper" | "custom" | "live";
@@ -33,6 +36,12 @@ interface ProfileData {
   buttonStyle: ButtonStyleConfig;
   links: { id: string; platform: PlatformKey; url: string; label?: string; order: number }[];
   flagshipVideoUrl?: string;
+  loadMusicUrl?: string;
+  loadMusicVolume?: number;
+  layout?: {
+    mode: "default" | "custom";
+    positions?: Partial<LayoutPositions>;
+  };
   collage: {
     layout: "grid" | "masonry" | "stack" | "filmstrip";
     images: CollageImage[];
@@ -98,12 +107,61 @@ export default function ProfileView({ profile }: { profile: ProfileData }) {
           backgroundSize: "cover",
           backgroundPosition: "center",
         }
-      : profile.background.mode === "live"
-      ? { background: theme.background }
       : { background: theme.background };
 
   const sortedLinks = [...profile.links].sort((a, b) => a.order - b.order);
   const loadAnim = getLoadAnimation(loadAnimationId);
+  const isCustomLayout = profile.layout?.mode === "custom";
+
+  const pfpBlock = (
+    <div className="text-center space-y-3">
+      <PfpFrame url={profile.pfpUrl} shape={pfpShape} theme={theme} frame={profile.pfpFrame} />
+    </div>
+  );
+
+  const bioBlock = (
+    <div className="text-center">
+      <h1 className="text-lg font-bold">{profile.displayName || `@${profile.username}`}</h1>
+      {profile.bio && (
+        <p className="text-sm mt-1" style={{ color: theme.subtext }}>
+          {profile.bio}
+        </p>
+      )}
+    </div>
+  );
+
+  const videoBlock = profile.flagshipVideoUrl ? (
+    <FlagshipVideo url={profile.flagshipVideoUrl} theme={theme} />
+  ) : null;
+
+  const collageBlock =
+    collageImages.length > 0 ? (
+      <Collage images={collageImages} layout={profile.collage.layout} theme={theme} />
+    ) : null;
+
+  const linksBlock = (
+    <div className="space-y-2.5">
+      {sortedLinks.map((link) => (
+        <div key={link.id} onClick={() => trackClick(link.id)} className="oryx-click-feedback">
+          <LinkButton
+            url={link.url}
+            platform={link.platform}
+            label={link.label}
+            theme={theme}
+            buttonStyle={profile.buttonStyle}
+          />
+        </div>
+      ))}
+    </div>
+  );
+
+  const SECTIONS: Record<SectionId, React.ReactNode> = {
+    pfp: pfpBlock,
+    bio: bioBlock,
+    video: videoBlock,
+    collage: collageBlock,
+    links: linksBlock,
+  };
 
   return (
     <div
@@ -123,42 +181,36 @@ export default function ProfileView({ profile }: { profile: ProfileData }) {
 
       {stintId && <StintOverlay stint={stintId} color={theme.accent} />}
 
-      <div className={`w-full max-w-md px-5 py-12 space-y-6 relative z-10 ${loadAnim.className}`}>
-        <div className="text-center space-y-3">
-          <PfpFrame url={profile.pfpUrl} shape={pfpShape} theme={theme} />
-          <div>
-            <h1 className="text-lg font-bold">
-              {profile.displayName || `@${profile.username}`}
-            </h1>
-            {profile.bio && (
-              <p className="text-sm mt-1" style={{ color: theme.subtext }}>
-                {profile.bio}
-              </p>
-            )}
+      {profile.loadMusicUrl && (
+        <LoadMusicPlayer url={profile.loadMusicUrl} volume={profile.loadMusicVolume ?? 0.5} />
+      )}
+
+      <div className={`w-full max-w-md px-5 py-12 relative z-10 ${isCustomLayout ? "" : `space-y-6 ${loadAnim.className}`}`}>
+        {isCustomLayout ? (
+          <div className="relative" style={{ minHeight: 780 }}>
+            {(Object.keys(SECTIONS) as SectionId[]).map((id) => {
+              const pos = profile.layout?.positions?.[id];
+              if (!pos || !SECTIONS[id]) return null;
+              return (
+                <div
+                  key={id}
+                  className={loadAnim.className}
+                  style={{ position: "absolute", left: pos.x, top: pos.y, width: 280 }}
+                >
+                  {SECTIONS[id]}
+                </div>
+              );
+            })}
           </div>
-        </div>
-
-        {profile.flagshipVideoUrl && (
-          <FlagshipVideo url={profile.flagshipVideoUrl} theme={theme} />
+        ) : (
+          <>
+            {pfpBlock}
+            {bioBlock}
+            {videoBlock}
+            {collageBlock}
+            {linksBlock}
+          </>
         )}
-
-        {collageImages.length > 0 && (
-          <Collage images={collageImages} layout={profile.collage.layout} theme={theme} />
-        )}
-
-        <div className="space-y-2.5">
-          {sortedLinks.map((link) => (
-            <div key={link.id} onClick={() => trackClick(link.id)} className="oryx-click-feedback">
-              <LinkButton
-                url={link.url}
-                platform={link.platform}
-                label={link.label}
-                theme={theme}
-                buttonStyle={profile.buttonStyle}
-              />
-            </div>
-          ))}
-        </div>
 
         {sortedLinks.length === 0 && !profile.flagshipVideoUrl && collageImages.length === 0 && (
           <p className="text-center text-sm" style={{ color: theme.subtext }}>

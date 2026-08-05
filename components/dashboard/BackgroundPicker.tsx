@@ -1,5 +1,7 @@
 "use client";
 
+import { apiFetch } from "@/lib/apiClient";
+
 import { useState } from "react";
 import { WALLPAPER_PRESETS } from "@/lib/wallpapers";
 
@@ -41,7 +43,7 @@ export default function BackgroundPicker({
       const formData = new FormData();
       formData.append("file", file);
       formData.append("kind", "wallpaper");
-      const res = await fetch("/api/upload", { method: "POST", body: formData });
+      const res = await apiFetch("/api/upload", { method: "POST", body: formData });
       const data = await res.json();
       if (res.ok) {
         onChange({ mode: "custom", wallpaperId: null, customUrl: data.url });
@@ -62,7 +64,7 @@ export default function BackgroundPicker({
       const formData = new FormData();
       formData.append("file", file);
       formData.append("kind", "video");
-      const res = await fetch("/api/upload", { method: "POST", body: formData });
+      const res = await apiFetch("/api/upload", { method: "POST", body: formData });
       const data = await res.json();
       if (res.ok) {
         onChange({ mode: "live", wallpaperId: null, customUrl: null, liveVideoUrl: data.url });
@@ -77,7 +79,7 @@ export default function BackgroundPicker({
     setSearching(true);
     setUnsplashError("");
     try {
-      const res = await fetch(`/api/unsplash/search?q=${encodeURIComponent(unsplashQuery)}`);
+      const res = await apiFetch(`/api/unsplash/search?q=${encodeURIComponent(unsplashQuery)}`);
       const data = await res.json();
       if (!res.ok) {
         setUnsplashError(data.error || "Search failed");
@@ -91,7 +93,7 @@ export default function BackgroundPicker({
   }
 
   async function pickUnsplash(photo: UnsplashResult) {
-    await fetch("/api/unsplash/track-download", {
+    await apiFetch("/api/unsplash/track-download", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ downloadLocation: photo.downloadLocation }),

@@ -7,13 +7,15 @@ import LinksEditor from "@/components/dashboard/LinksEditor";
 import ThemePicker from "@/components/dashboard/ThemePicker";
 import BackgroundPicker from "@/components/dashboard/BackgroundPicker";
 import PfpShapePicker from "@/components/dashboard/PfpShapePicker";
+import PfpFrameEditor from "@/components/dashboard/PfpFrameEditor";
 import ButtonStyleEditor from "@/components/dashboard/ButtonStyleEditor";
 import CollageEditor from "@/components/dashboard/CollageEditor";
 import StintPicker from "@/components/dashboard/StintPicker";
 import LoadAnimationPicker from "@/components/dashboard/LoadAnimationPicker";
 import QRCodeCard from "@/components/dashboard/QRCodeCard";
 import AnalyticsPanel from "@/components/dashboard/AnalyticsPanel";
-import { PfpUploader, VideoUploader } from "@/components/dashboard/MediaUploaders";
+import LayoutCanvas from "@/components/dashboard/LayoutCanvas";
+import { PfpUploader, VideoUploader, MusicUploader } from "@/components/dashboard/MediaUploaders";
 import type { ThemeId } from "@/lib/themes";
 import type { PfpShape } from "@/lib/pfpShapes";
 import type { StintId } from "@/lib/stints";
@@ -147,6 +149,13 @@ export default function DashboardPage() {
         />
       </Section>
 
+      <Section title="Profile picture frame">
+        <PfpFrameEditor
+          value={profile.pfpFrame}
+          onChange={(frame) => update({ pfpFrame: frame })}
+        />
+      </Section>
+
       <Section title="Theme">
         <ThemePicker
           value={profile.themeId as ThemeId}
@@ -193,6 +202,15 @@ export default function DashboardPage() {
         />
       </Section>
 
+      <Section title="Music on page load">
+        <MusicUploader
+          value={profile.loadMusicUrl}
+          volume={profile.loadMusicVolume}
+          onChangeUrl={(url) => update({ loadMusicUrl: url })}
+          onChangeVolume={(v) => update({ loadMusicVolume: v })}
+        />
+      </Section>
+
       <Section title="Photo collage">
         <CollageEditor
           layout={profile.collage.layout}
@@ -200,6 +218,14 @@ export default function DashboardPage() {
           onChange={(data) =>
             update({ collage: { layout: data.layout as any, images: data.images } })
           }
+        />
+      </Section>
+
+      <Section title="Page layout">
+        <LayoutCanvas
+          mode={profile.layout?.mode ?? "default"}
+          positions={profile.layout?.positions ?? {}}
+          onChange={(mode, positions) => update({ layout: { mode, positions } })}
         />
       </Section>
 

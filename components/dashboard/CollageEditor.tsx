@@ -1,5 +1,7 @@
 "use client";
 
+import { apiFetch } from "@/lib/apiClient";
+
 import { useState } from "react";
 import type { CollageImageItem } from "@/lib/useProfile";
 
@@ -37,7 +39,7 @@ export default function CollageEditor({
         const formData = new FormData();
         formData.append("file", file);
         formData.append("kind", "collage");
-        const res = await fetch("/api/upload", { method: "POST", body: formData });
+        const res = await apiFetch("/api/upload", { method: "POST", body: formData });
         const data = await res.json();
         if (res.ok) {
           uploaded.push({ id: uid(), url: data.url, order: images.length + uploaded.length });

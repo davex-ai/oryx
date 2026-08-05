@@ -1,5 +1,7 @@
 "use client";
 
+import { apiFetch } from "@/lib/apiClient";
+
 import { useEffect, useState } from "react";
 
 interface LinkStat {
@@ -14,7 +16,7 @@ export default function AnalyticsPanel() {
   const [data, setData] = useState<{ pageViewCount: number; totalClicks: number; links: LinkStat[] } | null>(null);
 
   useEffect(() => {
-    fetch("/api/analytics/me")
+    apiFetch("/api/analytics/me")
       .then((res) => res.json())
       .then((d) => setData(d));
   }, []);

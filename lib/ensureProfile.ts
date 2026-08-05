@@ -23,13 +23,20 @@ async function generateUsername(email: string): Promise<string> {
 export async function ensureProfile(userId: string, email: string) {
   await connectDB();
 
-  const existing = await Profile.findOne({ userId });
-  if (existing) return existing;
-
-  const username = await generateUsername(email);
   const isFounder = Boolean(
     process.env.FOUNDER_USER_ID && process.env.FOUNDER_USER_ID === userId
   );
+
+  const existing = await Profile.findOne({ userId });
+  if (existing) {
+    if (existing.isFounderChaosMode !== isFounder) {
+      existing.isFounderChaosMode = isFounder;
+      await existing.save();
+    }
+    return existing;
+  }
+
+  const username = await generateUsername(email);
 
   const profile = await Profile.create({
     userId,
