@@ -20,12 +20,13 @@ export default function PfpFrame({
   url?: string;
   shape: PfpShape;
   theme: Theme;
-  frame: PfpFrameConfig;
+  frame?: PfpFrameConfig;
   size?: number;
 }) {
+  const safeFrame: PfpFrameConfig = frame ?? { mode: "theme", color: theme.accent, thickness: 6, glow: true };
   const shapeStyle = getPfpShapeStyle(shape);
-  const frameColor = frame.mode === "custom" ? frame.color : theme.accent;
-  const thickness = frame.thickness;
+  const frameColor = safeFrame.mode === "custom" ? safeFrame.color : theme.accent;
+  const thickness = safeFrame.thickness;
   const total = size + thickness * 2;
 
   return (
@@ -35,7 +36,7 @@ export default function PfpFrame({
         style={{
           ...shapeStyle,
           backgroundColor: frameColor,
-          filter: frame.glow ? `drop-shadow(0 0 18px ${frameColor}aa)` : undefined,
+          filter: safeFrame.glow ? `drop-shadow(0 0 18px ${frameColor}aa)` : undefined,
         }}
       />
       <div

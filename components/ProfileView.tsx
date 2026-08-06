@@ -3,9 +3,9 @@
 import { useEffect, useMemo } from "react";
 import { getTheme, randomThemeId, ThemeId } from "@/lib/themes";
 import { getWallpaper } from "@/lib/wallpapers";
-import { PfpShape, randomPfpShape } from "@/lib/pfpShapes";
-import { StintId, randomStintId } from "@/lib/stints";
-import { LoadAnimationId, getLoadAnimation, randomLoadAnimationId } from "@/lib/loadAnimations";
+import { PfpShape } from "@/lib/pfpShapes";
+import { StintId } from "@/lib/stints";
+import { LoadAnimationId, getLoadAnimation } from "@/lib/loadAnimations";
 import PfpFrame, { PfpFrameConfig } from "@/components/PfpFrame";
 import LinkButton, { ButtonStyleConfig } from "@/components/LinkButton";
 import Collage, { CollageImage } from "@/components/Collage";
@@ -69,12 +69,14 @@ export default function ProfileView({ profile }: { profile: ProfileData }) {
         loadAnimationId: profile.loadAnimationId ?? "fade",
       };
     }
+    const rolledThemeId = randomThemeId();
+    const outfit = getTheme(rolledThemeId).outfit;
     return {
-      themeId: randomThemeId(),
-      pfpShape: randomPfpShape(),
+      themeId: rolledThemeId,
+      pfpShape: outfit.pfpShape,
       collageImages: shuffle(profile.collage.images),
-      stintId: randomStintId(),
-      loadAnimationId: randomLoadAnimationId(),
+      stintId: outfit.stintId,
+      loadAnimationId: outfit.loadAnimationId,
     };
   }, [profile]);
 
@@ -95,15 +97,30 @@ export default function ProfileView({ profile }: { profile: ProfileData }) {
   }
 
   const theme = getTheme(themeId);
+  const background = profile.background ?? { mode: "theme" as const };
+  const pfpFrame = profile.isFounderChaosMode
+    ? { mode: "theme" as const, color: theme.accent, thickness: theme.outfit.pfpFrameThickness, glow: theme.outfit.pfpFrameGlow }
+    : profile.pfpFrame ?? { mode: "theme" as const, color: theme.accent, thickness: 6, glow: true };
+  const buttonStyle = profile.isFounderChaosMode
+    ? {
+        mode: "custom" as const,
+        backgroundColor: theme.surface,
+        textColor: theme.text,
+        opacity: 1,
+        borderRadius: 16,
+        shape: theme.outfit.buttonShape,
+        glass: theme.outfit.buttonGlass,
+      }
+    : profile.buttonStyle;
   const wallpaper =
-    profile.background.mode === "wallpaper" ? getWallpaper(profile.background.wallpaperId) : null;
+    background.mode === "wallpaper" ? getWallpaper(background.wallpaperId) : null;
 
   const backgroundStyle: React.CSSProperties =
-    profile.background.mode === "wallpaper" && wallpaper
+    background.mode === "wallpaper" && wallpaper
       ? { background: wallpaper.css }
-      : profile.background.mode === "custom" && profile.background.customUrl
+      : background.mode === "custom" && background.customUrl
       ? {
-          backgroundImage: `url(${profile.background.customUrl})`,
+          backgroundImage: `url(${background.customUrl})`,
           backgroundSize: "cover",
           backgroundPosition: "center",
         }
@@ -115,7 +132,7 @@ export default function ProfileView({ profile }: { profile: ProfileData }) {
 
   const pfpBlock = (
     <div className="text-center space-y-3">
-      <PfpFrame url={profile.pfpUrl} shape={pfpShape} theme={theme} frame={profile.pfpFrame} />
+      <PfpFrame url={profile.pfpUrl} shape={pfpShape} theme={theme} frame={pfpFrame} />
     </div>
   );
 
@@ -148,7 +165,7 @@ export default function ProfileView({ profile }: { profile: ProfileData }) {
             platform={link.platform}
             label={link.label}
             theme={theme}
-            buttonStyle={profile.buttonStyle}
+            buttonStyle={buttonStyle}
           />
         </div>
       ))}
@@ -168,9 +185,9 @@ export default function ProfileView({ profile }: { profile: ProfileData }) {
       className="min-h-screen w-full flex justify-center relative"
       style={{ ...backgroundStyle, color: theme.text }}
     >
-      {profile.background.mode === "live" && profile.background.liveVideoUrl && (
+      {background.mode === "live" && background.liveVideoUrl && (
         <video
-          src={profile.background.liveVideoUrl}
+          src={background.liveVideoUrl}
           autoPlay
           muted
           loop
@@ -218,11 +235,11 @@ export default function ProfileView({ profile }: { profile: ProfileData }) {
           </p>
         )}
 
-        {profile.background.mode === "custom" && profile.background.unsplashPhotographerName && (
+        {background.mode === "custom" && background.unsplashPhotographerName && (
           <p className="text-center text-[11px] opacity-50">
             Background photo by{" "}
-            <a href={profile.background.unsplashPhotographerUrl || "#"} target="_blank" className="underline">
-              {profile.background.unsplashPhotographerName}
+            <a href={background.unsplashPhotographerUrl || "#"} target="_blank" className="underline">
+              {background.unsplashPhotographerName}
             </a>{" "}
             on Unsplash
           </p>

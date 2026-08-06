@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { connectDB } from "@/lib/mongodb";
 import Profile from "@/models/Profile";
 import { getCurrentUser } from "@/lib/currentUser";
+import { backfillProfile } from "@/lib/backfillProfile";
 
 export async function GET() {
   const user = await getCurrentUser();
@@ -14,6 +15,8 @@ export async function GET() {
   if (!profile) {
     return NextResponse.json({ error: "Profile not found" }, { status: 404 });
   }
+
+  await backfillProfile(profile);
 
   return NextResponse.json({ profile });
 }
